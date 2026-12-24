@@ -80,7 +80,9 @@ toml = "1.1"
 rayon = "1.12"
 
 # QUIC transport and on-wire frame payloads (serde types via postcard + serde crate).
-quinn = "0.11"
+# Default features minus `bloom`: it only backs NEW_TOKEN address validation, which matters for 0-RTT
+# data (not used here), and it pulls in `foldhash` (Zlib, not on the deny.toml license list).
+quinn = { version = "0.11", default-features = false, features = ["log", "platform-verifier", "runtime-tokio", "rustls-ring"] }
 # default features enable heapless → atomic-polyfill (RUSTSEC-2023-0089); we only need alloc + std serde.
 postcard = { version = "1.1", default-features = false, features = ["use-std"] }
 # TLS for QUIC (`ServerConfig` + ALPN); align with quinn’s rustls.

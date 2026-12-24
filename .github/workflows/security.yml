@@ -146,8 +146,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Stable on purpose: cargo-semver-checks reads rustdoc's unstable JSON and supports nightly only
+      # on a best-effort basis. With rustc nightlies from 2026-10-25 on, 0.51.0 hung and ate memory
+      # until the runner died, which `continue-on-error` cannot turn green.
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@nightly
+        uses: dtolnay/rust-toolchain@stable
         with:
           components: rust-src
 
@@ -161,7 +164,7 @@ jobs:
         # got 1.90.0" (`rust-toolchain.toml`), and `continue-on-error` turns the job green
         # without any semver check having happened.
         env:
-          RUSTUP_TOOLCHAIN: nightly
+          RUSTUP_TOOLCHAIN: stable
         run: |
           cd "${{ github.workspace }}"
           cargo semver-checks check-release
